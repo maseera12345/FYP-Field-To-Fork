@@ -1,19 +1,14 @@
 import { Router } from "express";
-import { notImplemented } from "../../utils/notImplemented.js";
+import { protect } from "../../middleware/auth.js";
+import { validate } from "../../middleware/validate.js";
+import { login, logout, me, register } from "./auth.controller.js";
+import { loginSchema, registerSchema } from "./auth.validation.js";
 
 const router = Router();
 
-/*
-  Mounted at /api/auth
-  Planned endpoints:
-   POST /register            create farmer or buyer account (admin cannot self-register)
-   POST /login               email + password -> JWT
-   POST /logout              clear auth cookie
-   POST /forgot-password     send reset link / OTP
-   POST /reset-password/:token
-   POST /verify-email        verify OTP / link
-   GET  /me                  current logged-in user (protect)
-*/
-router.use(notImplemented("auth"));
+router.post("/register", validate(registerSchema), register);
+router.post("/login", validate(loginSchema), login);
+router.post("/logout", protect, logout);
+router.get("/me", protect, me);
 
 export default router;
