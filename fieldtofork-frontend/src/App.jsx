@@ -1,28 +1,84 @@
+// import { Route, Routes } from "react-router-dom";
+// import PublicLayout from "./components/layout/PublicLayout";
+// import DashboardLayout from "./components/layout/DashboardLayout";
+// import Home from "./pages/Home";
+// import About from "./pages/About";
+// import DesignSystem from "./pages/DesignSystem";
+// import ComingSoon from "./pages/ComingSoon";
+// import NotFound from "./pages/NotFound";
+// import Marketplace from "./pages/Marketplace";
+// import MandiPrices from "./pages/MandiPrices";
+
+// // Public pages that are planned but not built yet (they render <ComingSoon />).
+// const plannedPublicRoutes = [
+//   "marketplace", "mandi-prices", "weather", "how-it-works", "about", "contact",
+//   "disease-detection", "privacy", "terms", "login", "register", "forgot-password",
+// ];
+
+// export default function App() {
+//   return (
+//     <Routes>
+//       <Route element={<PublicLayout />}>
+//         <Route index element={<Home />} />
+//         <Route path="about" element={<About />} />
+//         <Route path="marketplace" element={<Marketplace />} />
+//         <Route path="mandi-prices" element={<MandiPrices />} />
+//         <Route path="design-system" element={<DesignSystem />} />
+//         {plannedPublicRoutes.map((p) => (
+//           <Route key={p} path={p} element={<ComingSoon />} />
+//         ))}
+//         <Route path="*" element={<NotFound />} />
+//       </Route>
+
+//       {["farmer", "buyer", "admin"].map((role) => (
+//         <Route key={role} path={role} element={<DashboardLayout role={role} />}>
+//           <Route index element={<ComingSoon />} />
+//           <Route path="*" element={<ComingSoon />} />
+//         </Route>
+//       ))}
+//     </Routes>
+//   );
+// }
+
+
+
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import PublicLayout from "./components/layout/PublicLayout";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import Home from "./pages/Home";
-import About from "./pages/About";
-import DesignSystem from "./pages/DesignSystem";
+const About = lazy(() => import("./pages/About"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const Weather = lazy(() => import("./pages/Weather"));
+const DiseaseDetection = lazy(() => import("./pages/DiseaseDetection"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
-import Marketplace from "./pages/Marketplace";
-import MandiPrices from "./pages/MandiPrices";
+import { PageLoader } from "./components/ui/Loader";
+const Marketplace = lazy(() => import("./pages/Marketplace"));
+const MandiPrices = lazy(() => import("./pages/MandiPrices"));
 
 // Public pages that are planned but not built yet (they render <ComingSoon />).
-const plannedPublicRoutes = [
-  "marketplace", "mandi-prices", "weather", "how-it-works", "about", "contact",
-  "disease-detection", "privacy", "terms", "login", "register", "forgot-password",
-];
+const plannedPublicRoutes = ["login", "register", "forgot-password"];
 
 export default function App() {
   return (
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
+        <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="marketplace" element={<Marketplace />} />
         <Route path="mandi-prices" element={<MandiPrices />} />
+        <Route path="weather" element={<Weather />} />
+        <Route path="disease-detection" element={<DiseaseDetection />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="terms" element={<Terms />} />
         <Route path="design-system" element={<DesignSystem />} />
         {plannedPublicRoutes.map((p) => (
           <Route key={p} path={p} element={<ComingSoon />} />
@@ -37,5 +93,6 @@ export default function App() {
         </Route>
       ))}
     </Routes>
+    </Suspense>
   );
 }
