@@ -5,10 +5,7 @@ import PageHero from "./PageHero";
 import Button from "../ui/Button";
 import { cn } from "../../utils/cn";
 
-/**
- * Shared layout for Privacy Policy and Terms.
- * sections = [{ id, title, body: [ "paragraph" | { list: ["item", ...] } ] }]
- */
+
 export default function LegalLayout({ icon, label, title, subtitle, updated, summary, sections }) {
   const [active, setActive] = useState(sections[0].id);
   useEffect(() => {
