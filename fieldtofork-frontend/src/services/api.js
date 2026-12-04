@@ -1,4 +1,5 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+export const UNAUTHORIZED_EVENT = "f2f:unauthorized";
 
 export function getStoredToken() {
   try {
@@ -17,24 +18,44 @@ export function storeToken(token) {
   }
 }
 
-export async function apiRequest(path, { method = "GET", body, token, ...options } = {}) {
+/**
+ * apiRequest("/path", { method, body, token, headers })
+ * - body can be a plain object (sent as JSON) or FormData (image uploads).
+ * - FIX: extra headers are now merged; before, `...options` replaced the whole headers object
+ *   and silently dropped Authorization / Content-Type.
+ */
+export async function apiRequest(path, { method = "GET", body, token, headers = {}, ...options } = {}) {
   const authToken = token || getStoredToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-      ...options.headers,
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-    ...options,
-  });
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      ...options,
+      headers: {
+        ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...headers,
+      },
+      ...(body ? { body: isForm ? body : JSON.stringify(body) } : {}),
+    });
+  } catch {
+    const error = new Error("Cannot reach the server. Check your internet and make sure the backend is running.");
+    error.status = 0;
+    throw error;
+  }
 
   let payload = {};
   try {
     payload = await response.json();
   } catch {
     payload = {};
+  }
+
+  // Token expired / account deactivated -> let AuthContext log the user out.
+  if (response.status === 401 && authToken && !path.startsWith("/auth/login")) {
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   }
 
   if (!response.ok || payload.success === false) {

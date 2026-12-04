@@ -71,6 +71,7 @@ export default function Login() {
             <p className="mt-2 text-sm leading-6 text-ink-soft">Enter your account details to continue to your workspace.</p>
 
             {error && <div role="alert" className="mt-6 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</div>}
+            {!error && location.state?.message && <div className="mt-6 rounded-xl bg-leaf-50 px-4 py-3 text-sm text-leaf-600">{location.state.message}</div>}
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-5">
               <Input

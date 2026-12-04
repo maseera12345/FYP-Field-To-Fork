@@ -48,8 +48,8 @@ export default function Register() {
         province: form.province.trim(),
         password: form.password,
       };
-      const createdUser = await register(payload);
-      navigate(`/${createdUser.role}`, { replace: true });
+      await register(payload);
+      navigate("/login", { replace: true, state: { message: "Account created successfully. Please sign in." } });
     } catch (err) {
       setError(err.message);
     } finally {

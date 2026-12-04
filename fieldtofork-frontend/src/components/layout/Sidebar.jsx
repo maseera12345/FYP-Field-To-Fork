@@ -1,9 +1,20 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LogOut, X } from "lucide-react";
 import Logo from "../brand/Logo";
 import { cn } from "../../utils/cn";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Sidebar({ items, open, onClose }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  // FIX: "Log out" used to be a plain <Link to="/login">, so the token stayed and
+  // /login bounced you straight back into the dashboard. Now it really signs out.
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-brand-900/50 lg:hidden" onClick={onClose} aria-hidden="true" />}
@@ -11,7 +22,7 @@ export default function Sidebar({ items, open, onClose }) {
         className={cn(
           "fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand-900 text-[#CFE3DF] transition-transform duration-300",
           "lg:sticky lg:top-0 lg:h-screen lg:shrink-0",
-          open ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0"
+          open ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full lg:ltr:translate-x-0 lg:rtl:translate-x-0"
         )}
         aria-label="Dashboard navigation"
       >
@@ -19,12 +30,7 @@ export default function Sidebar({ items, open, onClose }) {
           <Link to="/" aria-label="FieldToFork home">
             <Logo theme="dark" size={34} />
           </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 lg:hidden"
-            aria-label="Close sidebar"
-          >
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 lg:hidden" aria-label="Close sidebar">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -55,13 +61,14 @@ export default function Sidebar({ items, open, onClose }) {
         </nav>
 
         <div className="border-t border-white/10 p-3">
-          <Link
-            to="/login"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-white/10 hover:text-white"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-5 w-5" aria-hidden="true" />
             Log out
-          </Link>
+          </button>
         </div>
       </aside>
     </>

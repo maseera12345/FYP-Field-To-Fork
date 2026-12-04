@@ -6,7 +6,7 @@ import {
 
 export const register = asyncHandler(async (req, res) => {
   const data = await registerUser(req.body);
-  res.status(201).json({ success: true, message: "Your account has been created. Please verify your email address.", data });
+  res.status(201).json({ success: true, message: "Your account has been created. You can now sign in.", data });
 });
 export const login = asyncHandler(async (req, res) => {
   const data = await loginUser(req.body);

@@ -47,13 +47,17 @@ export async function registerUser(payload) {
     phone: payload.phone || "",
     password: payload.password,
     role: payload.role,
+    isEmailVerified: true, // email verification is switched off for now
     address: { city: payload.city || "", province: payload.province || "" },
   });
-  const verification = await sendVerification(user);
+  // Email verification is switched off for now. To enable it later:
+  //   1) remove `isEmailVerified: true` above
+  //   2) uncomment the lines below
+  // const verification = await sendVerification(user);
   return {
     token: createToken(user),
     user: publicUser(user),
-    ...(verification.url && !env.isProd ? { developmentVerificationUrl: verification.url } : {}),
+    // ...(verification.url && !env.isProd ? { developmentVerificationUrl: verification.url } : {}),
   };
 }
 
