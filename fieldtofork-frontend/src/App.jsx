@@ -15,6 +15,7 @@ import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 import { PageLoader } from "./components/ui/Loader";
 import { farmerRoutes } from "./modules/farmer/farmer.routes";
+import { buyerRoutes } from "./modules/buyer/buyer.routes";
 
 const About = lazy(() => import("./pages/About"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
@@ -69,8 +70,8 @@ export default function App() {
         </Route>
 
         {dashboard("farmer", farmerRoutes)}
-        {dashboard("buyer", soon)}   {/* next step: buyerRoutes */}
-        {dashboard("admin", soon)}
+        {dashboard("buyer", buyerRoutes)}
+        {dashboard("admin", soon)}   {/* next step: adminRoutes */}
       </Routes>
     </Suspense>
   );

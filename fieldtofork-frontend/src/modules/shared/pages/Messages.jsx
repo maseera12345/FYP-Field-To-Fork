@@ -1,23 +1,28 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { MessageSquare, Send } from "lucide-react";
 import Card from "../../../components/ui/Card";
 import { Skeleton } from "../../../components/ui/Loader";
 import PageHeader from "../../../components/dashboard/PageHeader";
 import EmptyState from "../../../components/dashboard/EmptyState";
 import { useAsync } from "../../../hooks/useAsync";
+import { useAuth } from "../../../context/AuthContext";
 import { fmtDateTime } from "../../../utils/format";
 import { cn } from "../../../utils/cn";
 import { listConversations, sendMessage } from "../services/shared.service";
 
 // UI only. Real-time delivery will come from Socket.io (backend/src/sockets/chat.socket.js) later.
 export default function Messages() {
-  const { data, loading } = useAsync(listConversations, []);
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const to = params.get("to"); // e.g. /buyer/chat?to=Muhammad%20Aslam opens that conversation
+  const { data, loading } = useAsync(() => listConversations(user.role, to), [user.role, to]);
   const [activeId, setActiveId] = useState(null);
   const [text, setText] = useState("");
   const [, force] = useState(0);
   const endRef = useRef(null);
 
-  const active = data?.find((c) => c.id === (activeId || data?.[0]?.id));
+  const active = data?.find((c) => c.id === activeId) || (to && data?.find((c) => c.with.name === to)) || data?.[0];
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [active?.messages.length]);
 
   async function send(e) {

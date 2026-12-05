@@ -1,6 +1,6 @@
 // Farmer data layer. Today: mock store. Later: swap each body for apiRequest(...)
 // (the planned endpoints are listed in the comments), pages do not change.
-import { db, delay, nextId, FARMER_ID } from "../../../mocks/store";
+import { db, delay, nextId, transitionOrder, FARMER_ID } from "../../../mocks/store";
 
 const mine = (list) => list.filter((x) => x.farmerId === FARMER_ID);
 const ACTIVE_ORDER = ["pending", "confirmed", "shipped"];
@@ -20,7 +20,7 @@ export async function getOverview() {
     revenue,
     lowStock: crops.filter((c) => ["low", "out_of_stock"].includes(stockState(c))),
     recentOrders: [...orders].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5),
-    unreadNotifications: db.notifications.filter((n) => !n.read).length,
+    unreadNotifications: db.notifications.filter((n) => n.audience === "farmer" && !n.read).length,
   };
 }
 
@@ -74,8 +74,7 @@ export async function updateOrderStatus(id, status, note = "") {
   await delay(300);
   const order = db.orders.find((o) => o.id === id);
   if (!NEXT_STATUS[order.status]?.includes(status)) throw new Error("This status change is not allowed.");
-  order.status = status;
-  order.timeline.push({ status, at: new Date().toISOString(), note: note || `Marked as ${status}` });
+  transitionOrder(order, status, note, "farmer"); // also notifies the buyer and restores stock on reject
   return { ...order };
 }
 

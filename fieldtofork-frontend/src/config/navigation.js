@@ -24,6 +24,7 @@ export const dashboardNav = {
     { label: "Cart", to: "/buyer/cart", icon: ShoppingCart },
     { label: "Orders", to: "/buyer/orders", icon: ClipboardList },
     { label: "Wishlist", to: "/buyer/wishlist", icon: Heart },
+    { label: "Mandi prices", to: "/buyer/mandi-prices", icon: LineChart },
     { label: "Messages", to: "/buyer/chat", icon: MessageSquare },
     { label: "Profile", to: "/buyer/profile", icon: User },
   ],

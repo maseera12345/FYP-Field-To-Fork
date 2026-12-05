@@ -5,6 +5,7 @@ import { Skeleton } from "../../../components/ui/Loader";
 import PageHeader from "../../../components/dashboard/PageHeader";
 import EmptyState from "../../../components/dashboard/EmptyState";
 import { useAsync } from "../../../hooks/useAsync";
+import { useAuth } from "../../../context/AuthContext";
 import { fmtDateTime } from "../../../utils/format";
 import { cn } from "../../../utils/cn";
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from "../services/shared.service";
@@ -12,7 +13,8 @@ import { listNotifications, markAllNotificationsRead, markNotificationRead } fro
 const icons = { order: ClipboardList, message: MessageSquare, stock: Package, system: Info };
 
 export default function Notifications() {
-  const { data, loading, setData } = useAsync(listNotifications, []);
+  const { user } = useAuth();
+  const { data, loading, setData } = useAsync(() => listNotifications(user.role), [user.role]);
 
   async function readOne(n) {
     if (n.read) return;
@@ -20,7 +22,7 @@ export default function Notifications() {
     setData((list) => list.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
   }
   async function readAll() {
-    await markAllNotificationsRead();
+    await markAllNotificationsRead(user.role);
     setData((list) => list.map((x) => ({ ...x, read: true })));
   }
 

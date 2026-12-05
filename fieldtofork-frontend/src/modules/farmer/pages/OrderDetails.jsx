@@ -84,7 +84,7 @@ export default function OrderDetails() {
             <p className="font-semibold text-ink">{order.buyer.name}</p>
             <p className="text-sm text-ink-soft">{order.buyer.phone}</p>
             <p className="mt-2 text-sm text-ink-soft">{order.deliveryAddress}</p>
-            <Button to="/farmer/chat" variant="outline" size="sm" leftIcon={MessageSquare} className="mt-4 w-full">Message buyer</Button>
+            <Button to={`/farmer/chat?to=${encodeURIComponent(order.buyer.name)}`} variant="outline" size="sm" leftIcon={MessageSquare} className="mt-4 w-full">Message buyer</Button>
           </Card>
 
           {actions.length > 0 && (
