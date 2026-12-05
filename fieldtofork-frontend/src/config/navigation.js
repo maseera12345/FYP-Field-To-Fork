@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Sprout, PlusCircle, ClipboardList, Package, ScanLine, LineChart, CloudSun,
-  MessageSquare, User, Store, ShoppingCart, Heart, Users, ShieldCheck, BarChart3, ScrollText,
+  MessageSquare, User, Store, ShoppingCart, Heart, Users, ShieldCheck, BarChart3, ScrollText, FileText,
 } from "lucide-react";
 
 // Sidebar items per role. Routes for these pages are built in later phases;
@@ -32,12 +32,14 @@ export const dashboardNav = {
     { label: "Dashboard", to: "/admin", icon: LayoutDashboard, end: true },
     { label: "Farmers", to: "/admin/farmers", icon: Sprout },
     { label: "Buyers", to: "/admin/buyers", icon: Users },
-    { label: "Products", to: "/admin/products", icon: Package },
+    { label: "Listings", to: "/admin/listings", icon: ShieldCheck },
     { label: "Orders", to: "/admin/orders", icon: ClipboardList },
-    { label: "Reports", to: "/admin/reports", icon: BarChart3 },
-    { label: "Audit logs", to: "/admin/audit-logs", icon: ScrollText },
-    { label: "Moderation", to: "/admin/moderation", icon: ShieldCheck },
+    { label: "Mandi prices", to: "/admin/mandi-prices", icon: LineChart },
+    { label: "Analytics", to: "/admin/analytics", icon: BarChart3 },
+    { label: "Reports", to: "/admin/reports", icon: FileText },
+    { label: "Activity logs", to: "/admin/activity-logs", icon: ScrollText },
   ],
+
 };
 
 export const roleLabels = { farmer: "Farmer", buyer: "Buyer", admin: "Admin" };

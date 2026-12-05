@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { ADMIN_ACCOUNT, ADMIN_TOKEN, adminUser } from "../modules/admin/config/adminAccount";
 import { UNAUTHORIZED_EVENT, apiRequest, getStoredToken, storeToken } from "../services/api";
 
 const AuthContext = createContext(null);
@@ -19,6 +20,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const stored = getStoredToken();
     if (!stored) {
+      setLoading(false);
+      return undefined;
+    }
+    // The built-in admin has no server session: restore it locally.
+    if (stored === ADMIN_TOKEN) {
+      setUser(adminUser());
       setLoading(false);
       return undefined;
     }
@@ -51,6 +58,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (credentials) => {
+    // Hardcoded administrator (see modules/admin/config/adminAccount.js). Admins never use the register API.
+    if (credentials.email.trim().toLowerCase() === ADMIN_ACCOUNT.email.toLowerCase()) {
+      if (credentials.password !== ADMIN_ACCOUNT.password) throw new Error("Invalid email or password.");
+      const admin = adminUser();
+      saveSession({ token: ADMIN_TOKEN, user: admin });
+      return admin;
+    }
     const res = await apiRequest("/auth/login", { method: "POST", body: credentials });
     saveSession(res.data);
     return res.data.user;
@@ -58,7 +72,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      await apiRequest("/auth/logout", { method: "POST" });
+      if (getStoredToken() !== ADMIN_TOKEN) await apiRequest("/auth/logout", { method: "POST" });
     } catch {
       // Always clear the local session, even if the API is unavailable.
     } finally {
@@ -70,6 +84,7 @@ export function AuthProvider({ children }) {
   const updateUser = useCallback((patch) => setUser((current) => (current ? { ...current, ...patch } : current)), []);
 
   const refreshUser = useCallback(async () => {
+    if (getStoredToken() === ADMIN_TOKEN) return adminUser();
     const res = await apiRequest("/auth/me");
     setUser(res.data.user);
     return res.data.user;

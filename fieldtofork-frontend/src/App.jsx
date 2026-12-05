@@ -11,11 +11,11 @@ import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import ResendVerification from "./pages/ResendVerification";
 import ChangePassword from "./pages/ChangePassword";
-import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 import { PageLoader } from "./components/ui/Loader";
 import { farmerRoutes } from "./modules/farmer/farmer.routes";
 import { buyerRoutes } from "./modules/buyer/buyer.routes";
+import { adminRoutes } from "./modules/admin/admin.routes";
 
 const About = lazy(() => import("./pages/About"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
@@ -32,12 +32,6 @@ const dashboard = (role, children) => (
   <Route path={role} element={<ProtectedRoute allowedRoles={[role]}><DashboardLayout role={role} /></ProtectedRoute>}>
     {children}
   </Route>
-);
-const soon = (
-  <>
-    <Route index element={<ComingSoon />} />
-    <Route path="*" element={<ComingSoon />} />
-  </>
 );
 
 export default function App() {
@@ -71,7 +65,7 @@ export default function App() {
 
         {dashboard("farmer", farmerRoutes)}
         {dashboard("buyer", buyerRoutes)}
-        {dashboard("admin", soon)}   {/* next step: adminRoutes */}
+        {dashboard("admin", adminRoutes)}
       </Routes>
     </Suspense>
   );
